@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hey-Nitro</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Tahoma, sans-serif;
+        }
+
+        body {
+        background-color: #000000;
+        color: #ffffff;
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+    }
+
+    /* Red flash effect */
+    .flash-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(139, 0, 0, 0.85);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.1s ease;
+        z-index: 999;
+    }
+
+    .flash-active {
+        opacity: 1;
+    }
+
+    /* Screen container */
+    .screen {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        width: 100%;
+        height: 100%;
+        padding: 20px;
+        position: absolute;
+        animation: fadeIn 0.5s ease-in-out;
+    }
+
+    .screen.active {
+        display: flex;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    /* Button styles */
+    .dark-btn {
+        background-color: #000000;
+        color: #ffffff;
+        border: 2px solid #8b0000;
+        padding: 15px 35px;
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 0 10px rgba(139, 0, 0, 0.4);
+        border-radius: 4px;
+        margin: 10px;
+    }
+
+    .dark-btn:hover {
+        background-color: #8b0000;
+        box-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+        transform: scale(1.05);
+    }
+
+    /* Shake animation */
+    @keyframes shake {
+        0% { transform: translate(1px, 1px) rotate(0deg); }
+        10% { transform: translate(-3px, -2px) rotate(-1deg); }
+        20% { transform: translate(-3px, 0px) rotate(1deg); }
+        30% { transform: translate(3px, 2px) rotate(0deg); }
+        40% { transform: translate(1px, -1px) rotate(1deg); }
+        50% { transform: translate(-1px, 2px) rotate(-1deg); }
+        60% { transform: translate(-3px, 1px) rotate(0deg); }
+        70% { transform: translate(3px, 1px) rotate(-1deg); }
+        80% { transform: translate(-1px, -1px) rotate(1deg); }
+        90% { transform: translate(1px, 2px) rotate(0deg); }
+        100% { transform: translate(1px, -2px) rotate(-1deg); }
+    }
+
+    .shake-intense {
+        animation: shake 0.5s;
+        animation-iteration-count: infinite;
+    }
+
+    /* Warning Box */
+    .warning-box {
+        background: rgba(20, 0, 0, 0.9);
+        border: 2px solid #ff0000;
+        padding: 30px;
+        max-width: 600px;
+        box-shadow: 0 0 25px rgba(255, 0, 0, 0.5);
+        text-align: right;
+        border-radius: 6px;
+    }
+
+    .warning-header {
+        color: #ff3333;
+        font-weight: bold;
+        font-size: 1.1rem;
+        margin-bottom: 15px;
+        border-bottom: 1px dashed #ff0000;
+        padding-bottom: 8px;
+        letter-spacing: 1px;
+        font-family: 'Courier New', Courier, monospace;
+    }
+
+    .warning-text {
+        font-size: 1.05rem;
+        line-height: 1.8;
+        color: #cccccc;
+        margin-bottom: 25px;
+    }
+
+    /* Dialogue Box */
+    .dialogue-box {
+        max-width: 700px;
+        padding: 20px;
+    }
+
+    .dialogue-title {
+        color: #ff3333;
+        font-size: 1.5rem;
+        margin-bottom: 25px;
+        font-weight: bold;
+        text-shadow: 0 0 10px rgba(255,0,0,0.5);
+    }
+
+    .options-container {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        width: 100%;
+        max-width: 600px;
+    }
+
+    .option-btn {
+        background-color: #111;
+        color: #ddd;
+        border: 1px solid #444;
+        padding: 15px 20px;
+        text-align: right;
+        cursor: pointer;
+        transition: all 0.2s;
+        border-radius: 4px;
+        font-size: 1rem;
+        font-family: Tahoma, sans-serif;
+    }
+
+    .option-btn:hover {
+        border-color: #8b0000;
+        background-color: #1a0000;
+        color: #fff;
+        padding-right: 25px;
+    }
+
+    /* Dashboard & Game List */
+    .dashboard-container {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: center;
+        padding: 40px 20px;
+        overflow-y: auto;
+        background: linear-gradient(135deg, #090d16 0%, #121824 50%, #05070a 100%);
+    }
+
+    .dashboard-title {
+        color: #ff3333;
+        font-size: 1.8rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+        text-shadow: 0 0 10px rgba(255,0,0,0.4);
+    }
+
+    .dashboard-subtitle {
+        color: #b0c4de;
+        font-size: 1rem;
+        margin-bottom: 30px;
+    }
+
+    .games-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        width: 100%;
+        max-width: 1000px;
+    }
+
+    .game-card {
+        background: rgba(15, 22, 36, 0.85);
+        border: 1px solid #2a3b5c;
+        border-radius: 6px;
+        padding: 20px;
+        text-align: right;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+
+    .game-card:hover {
+        border-color: #ff3333;
+        box-shadow: 0 0 20px rgba(139, 0, 0, 0.4);
+        transform: translateY(-3px);
+    }
+
+    .game-card h3 {
+        color: #ffffff;
+        margin-bottom: 10px;
+        font-size: 1.2rem;
+    }
+
+    .game-card p {
+        color: #b0c4de;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    .play-btn {
+        background: rgba(139, 0, 0, 0.2);
+        color: #ff6666;
+        border: 1px solid #8b0000;
+        padding: 10px 18px;
+        cursor: pointer;
+        font-weight: bold;
+        border-radius: 3px;
+        transition: all 0.2s;
+        align-self: flex-start;
+        font-family: Tahoma, sans-serif;
+    }
+
+    .play-btn:hover {
+        background: #8b0000;
+        color: #fff;
+    }
+
+    /* Active mini-game modal/view */
+    .minigame-view {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        padding: 20px;
+        overflow-y: auto;
+        background: linear-gradient(135deg, #090d16 0%, #121824 50%, #05070a 100%);
+    }
+
+    .minigame-box {
+        background: rgba(12, 17, 28, 0.95);
+        border: 2px solid #8b0000;
+        border-radius: 8px;
+        padding: 30px;
+        max-width: 750px;
+        width: 100%;
+        text-align: right;
+        box-shadow: 0 0 30px rgba(139, 0, 0, 0.3);
+        margin: auto;
+    }
+
+    .back-dashboard-btn {
+        background: transparent;
+        color: #b0c4de;
+        border: 1px solid #4a608a;
+        padding: 6px 14px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        margin-bottom: 15px;
+        border-radius: 3px;
+        font-family: Tahoma, sans-serif;
+    }
+
+    .back-dashboard-btn:hover {
+        color: #fff;
+        border-color: #fff;
+        background: rgba(255,255,255,0.05);
+    }
+
+    /* Story container styles */
+    .story-text {
+        color: #e2e8f0;
+        font-size: 1.05rem;
+        line-height: 1.8;
+        margin-bottom: 20px;
+        background: rgba(0, 0, 0, 0.4);
+        padding: 15px;
+        border-radius: 5px;
+        border-right: 4px solid #8b0000;
+    }
+
+    /* Utility classes */
+    .text-red { color: #ff4d4d; }
+    .text-white { color: #ffffff; font-weight: bold; }
+    .text-small { font-size: 0.9rem; color: #a0aec0; }
+</style>
+</head>
+<body>
+
+   <div class="flash-overlay" id="flashOverlay"></div>
+
+<!-- SCREEN 1: Entry Button -->
+<div class="screen active" id="screen1">
+    <button class="dark-btn" id="entryBtn">ورودی دخمه</button>
+</div>
+
+<!-- SCREEN 2: System Warning -->
+<div class="screen" id="screen2">
+    <div class="warning-box" id="warningBox">
+        <div class="warning-header">[ SYSTEM WARNING ]</div>
+        <div class="warning-text">
+            هشدار...<br><br>
+            شما در حال تلاش برای ورود به منطقه ممنوعه هستید.<br><br>
+            ادامه دادن این مسیر ممکن است نتایج غیرقابل بازگشتی داشته باشد.
+        </div>
+        <button class="dark-btn" id="proceedBtn" style="float: left; font-size: 1rem; padding: 10px 20px;">ادامه مسیر</button>
+    </div>
+</div>
+
+<!-- SCREEN 3: The Guardian's Scolding -->
+<div class="screen" id="screen3">
+    <div class="dialogue-box">
+        <div class="dialogue-title">ای رعیت بی‌خرد!<br>چطور جرئت کردی برای ورود اقدام کنی؟</div>
+        <div class="options-container">
+            <button class="option-btn" id="option1">اوه، متاسفم که مزاحم شدم، میشه لطفا اجازه ورود بهم بدید؟</button>
+            <button class="option-btn" id="option2">خفه شو نادان، تو مفتخر به حضور من شدی</button>
+        </div>
+    </div>
+</div>
+
+<!-- SCREEN 4: Rejection (Option 1) -->
+<div class="screen" id="screen4">
+    <div class="dialogue-box" style="border: 1px solid #8b0000; background: #050000;">
+        <h2 class="text-red" style="font-size: 2rem; margin-bottom: 20px;">تو نامیرا نیستی!</h2>
+        <p style="font-size: 1.3rem; color: #aaa; margin-bottom: 30px;">گمشو برو بیرون</p>
+        <button class="dark-btn" onclick="location.reload()">تلاش مجدد (اگر جرات داری)</button>
+    </div>
+</div>
+
+<!-- SCREEN 5: Authentication Success (Option 2) -->
+<div class="screen" id="screen5">
+    <div style="max-width: 600px; padding: 30px;">
+        <div class="text-red" style="font-size: 1.2rem; font-weight: bold; margin-bottom: 10px; letter-spacing: 1px;">احراز هویت تایید شد!</div>
+        <div class="text-small" style="margin-bottom: 25px;">سیستم امنیتی فعال</div>
+        <div class="text-white" style="font-size: 1.8rem; margin-bottom: 20px;">به سیاه چاله مخفیت خوش ‌اومدی💀</div>
+        <div class="text-red" style="font-size: 1rem; margin-bottom: 35px; animation: pulse 1.5s infinite;">در صورت ورود هیچ راه برگشتی نخواهی داشت!</div>
+        <button class="dark-btn" id="letsGoBtn" style="background-color: #000; border-color: #ff0000; font-weight: bold;">بزن بریم.</button>
+    </div>
+</div>
+
+<!-- SCREEN 6: Dashboard / Dark Web Games & Activities -->
+<div class="screen" id="screen6">
+    <div class="dashboard-container" id="dashboardMain">
+        <h1 class="dashboard-title">خب خب... اینجا چی داریم؟</h1>
+        <p class="dashboard-subtitle">قول نمیدم وقتت تلف نشه ولی همینی که هست</p>
+        
+        <div class="games-grid">
+            <!-- Game 1 -->
+            <div class="game-card">
+                <div>
+                    <h3>جراحی مغز و اعصاب با دکتر لکتر</h3>
+                    <p>ورود به اتاق عمل خصوصی دکتر هانیبال لکتر. برای انجام یک جراحی کاملاً تخصصی.</p>
+                </div>
+                <button class="play-btn" onclick="openHannibalGame()">شروع جراحی (معارفه پرونده)</button>
+            </div>
+
+            <!-- Game 2: Jack Sparrow Adventure -->
+            <div class="game-card">
+                <div>
+                    <h3>ماجراجویی با کاپیتان جک اسپارو</h3>
+                    <p>.بنده موقع نوشتن این، احتمالا گل کشیده بودم</p>
+                </div>
+                <button class="play-btn" onclick="openJackGame()">شروع یک ماجراجویی مسخره</button>
+            </div>
+
+        
+
+        </div>
+    </div>
+
+    <!-- Mini Game Interactive Container -->
+    <div class="minigame-view" id="minigameView">
+        <div class="minigame-box">
+            <button class="back-dashboard-btn" onclick="closeMiniGame()">← بازگشت به لیست سیاه</button>
+            <div id="minigameContent">
+                <!-- Dynamic 20-step tricky neurosurgery game rendered via JS -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // DOM Elements
+    const entryBtn = document.getElementById('entryBtn');
+    const screen1 = document.getElementById('screen1');
+    const screen2 = document.getElementById('screen2');
+    const screen3 = document.getElementById('screen3');
+    const screen4 = document.getElementById('screen4');
+    const screen5 = document.getElementById('screen5');
+    const screen6 = document.getElementById('screen6');
+    const flashOverlay = document.getElementById('flashOverlay');
+    const proceedBtn = document.getElementById('proceedBtn');
+    const option1 = document.getElementById('option1');
+    const option2 = document.getElementById('option2');
+    const letsGoBtn = document.getElementById('letsGoBtn');
+    
+    const dashboardMain = document.getElementById('dashboardMain');
+    const minigameView = document.getElementById('minigameView');
+    const minigameContent = document.getElementById('minigameContent');
+
+    function switchScreen(activeScreen) {
+        [screen1, screen2, screen3, screen4, screen5, screen6].forEach(s => s.classList.remove('active'));
+        activeScreen.classList.add('active');
+    }
+
+    entryBtn.addEventListener('click', () => {
+        entryBtn.classList.add('shake-intense');
+        flashOverlay.classList.add('flash-active');
+        setTimeout(() => { flashOverlay.classList.remove('flash-active'); }, 150);
+        setTimeout(() => {
+            entryBtn.classList.remove('shake-intense');
+            switchScreen(screen2);
+        }, 600);
+    });
+
+    proceedBtn.addEventListener('click', () => switchScreen(screen3));
+    option1.addEventListener('click', () => switchScreen(screen4));
+    option2.addEventListener('click', () => switchScreen(screen5));
+    letsGoBtn.addEventListener('click', () => switchScreen(screen6));
+
+    function closeMiniGame() {
+        minigameView.style.display = 'none';
+        dashboardMain.style.display = 'flex';
+    }
+
+    // --- HANNIBAL 20-STEP TRICKY NEUROSURGERY GAME WITH SHUFFLED OPTIONS ---
+    const hannibalSteps = [
+        {
+            step: 0,
+            title: "اتاق عمل دکتر هانیبال لکتر - پرونده دکتر ابل گیدون",
+            story: `لکتر در گوشه اتاق تاریک، با آن لبخند ملیح و مرموزش روی صندلی لم داده و قطره‌ای از چای گیاهی‌اش را می‌مکد. نگاهی به تخت بیهوشی می‌اندازد و برمی‌گردد سمت شما:<br><br>
+            «دکتر ابل گیدون... همکار سابق ما که فکر می‌کرد با کشتن دیگران و از دست دادن حافظه‌اش می‌تواند از زیر بار وجدان فرار کند. چه خنده‌دار! مغز او شبیه یک گاوصندوق کثیف است که خاطرات جنایاتش را قایم کرده. ما امشب قرار است این صندوق را باز کنیم تا پیش از شام، تک‌تک خطاهایش را روی پرده سینمای ذهنش پخش کنیم و از چهره منقبض از استرسش لذت ببریم. دستکش‌ها و ابزارها روی سینی استیل منتظرند. اشتباه کوچک یعنی پاره شدن عروق و مرگ سوژه قبل از عذاب کشیدن. آماده‌ای یا دست‌کم از خون می‌ترسی؟»`,
+            type: "intro"
+        },
+        {
+            step: 1,
+            title: "مرحله ۱: موقعیت‌یابی و تثبیت استریوتاکتیک سر",
+            story: `دکتر لکتر اسکالپل را بین انگشتانش می‌چرخاند و زیر لب زمزمه می‌کند:<br>
+            <em>«سر سوژه باید با پین‌های تیتانیومی چنان قفل شود که حتی یک میلی‌متر لرزش یا جابجایی رخ ندهد... وگرنه مته جمجمه را مستقیم به نیمکره چپ پرتاب می‌کنی.»</em><br><br>
+            کجا باید پین‌های فریم را با گشتاور دقیق سفت کنی؟`,
+            options: [
+                { text: "نقاط استراتژیک دو طرف استخوان پیشانی و برآمدگی اکسیپیتال پس‌سر", correct: true },
+                { text: "روی پوست نرم گونه و انحنای فک پایین", correct: false, failReason: "فشار دادن پین‌ها روی شقیقه و پوست صورت باعث شکستگی فک، له‌شدگی بافت نرم و خونریزی شدید فک شد! لکتر با تاسف سر تکان داد: «افتضاح بود...»" },
+                { text: "روی غضروف حساس لاله گوش سوژه", correct: false, failReason: "فشار دادن پین روی غضروف گوش باعث خرد شدن لاله گوش و کثیف کاری بیهوده شد!" }
+            ]
+        },
+        {
+            step: 2,
+            title: "مرحله ۲: طراحی و ایجاد برش روی اسکالپ",
+            story: `«عالی بود. فریم فیکس شد. حالا برای رسیدن به قفسه استخوانی سر، باید پوست و بافت زیرپوستی (اسکالپ) را کنار بزنیم. لکتر چاقوی جراحی شماره 15 را جلو می‌آورد و می‌گوید:»<br>
+            <em>«برش باید جریان خون فلپ پوستی را حفظ کند تا پوست نکروز نشود و بوی تعفن نگیرد.»</em><br><br>
+            انتخاب شما برای برش چطور است؟`,
+            options: [
+                { text: "برش ضربدری و X شکل مستقیم وسط پیشانی", correct: false, failReason: "برش متقاطع و ضربدری تمام عروق خونی اصلی سر را قطع کرد و دریای خون راه انداخت!" },
+                { text: "برش هلالی‌شکل عریض با پایه رو به پایین جهت حفظ عروق تمپورال سطحی", correct: true },
+                { text: "تراشیدن و کندن پوست سر با چاقو به صورت دایره‌ای", correct: false, failReason: "کشیدن تیغ به صورت دایره‌ای بی‌هدف، پوست سر را تکه‌تکه کرد!" }
+            ]
+        },
+        {
+            step: 3,
+            title: "مرحله ۳: بندایش عروق و کنار زدن فلپ پوستی",
+            story: `لکتر در حالی که پنسِ داغ را آماده می‌کند، نگاهی به خونابه روی پیشانی سوژه می‌اندازد:<br>
+            <em>«عروق کوچک اسکالپ با اشتیاق خون روشن بیرون می‌پاشند. اگر همینطور رهاشان کنی، سوژه تا چند دقیقه دیگر کم خون می‌شود.»</em><br><br>
+            چگونه جلوی خونریزی عروق سطحی را بگیری؟`,
+            options: [
+                { text: "ریختن چسب قطره‌ای صنعتی روی زخم برای بندآوردن خون", correct: false, failReason: "ریختن چسب زخم معمولی روی زخم باز باعث عفونت شیمیایی فوری شد!" },
+                { text: "فشار دادن محکم انگشت آلوده روی زخم", correct: false, failReason: "فشار دادن انگشت کثیف روی زخم، باکتری‌ها را مستقیم وارد جریان خون کرد!" },
+                { text: "کوتر دقیق نقاط خونریزی‌دهنده با پنس دوقطبی (Bipolar) با ولتاژ کنترل‌شده", correct: true }
+            ]
+        },
+        {
+            step: 4,
+            title: "مرحله ۴: سوراخ‌کاری جمجمه (Burr Holes)",
+            story: `«استخوان جمجمه سخت و سفید زیر نور چراغ جراحی می‌درخشد. برای رد کردن اره، به سوراخ‌های اولیه نیاز داریم. دکتر لکتر مته جراحی را به تو می‌دهد و زمزمه می‌کند:»<br>
+            <em>«مواظب باش، پشت این استخوان نازک، پرده مننژ و اقیانوس خونیِ مغز خوابیده. زیاده‌روی کنی کار تمام است.»</em><br><br>
+            کدام ابزار و روش را انتخاب می‌کنی؟`,
+            options: [
+                { text: "استفاده از مته خودکار متوقف‌شونده (Perforator) با کنترل دقیق عمق", correct: true },
+                { text: "دریل برقی معمولی با مته آهن‌بری بزرگ", correct: false, failReason: "استفاده از دریل برقی نجاری خانگی باعث تکه‌تکه شدن استخوان و ورود تراشه‌ها به داخل مغز شد!" },
+                { text: "چکش سنگین و قلم فلزی نوک‌تیز", correct: false, failReason: "چکش و قلم سنگ‌تراشی جمجمه را خرد کرد و مغز را پودر نمود!" }
+            ]
+        },
+        {
+            step: 5,
+            title: "مرحله ۵: برش و برداشتن فلپ استخوانی (Craniotomy)",
+            story: `«سوراخ‌ها ایجاد شد. حالا باید دیواره استخوانی را به هم وصل کنیم تا یک دریچه باز شود. لکتر اره سیمین را نشان می‌دهد و لبخند می‌زند:»<br>
+            <em>«با ریتم ملایم حرکت نکن. نباید به بافت زیرین خش بیندازی.»</em><br><br>
+            چگونه اره کردن را انجام می‌دهی؟`,
+            options: [
+                { text: "کشیدن محکم و سریع اره بدون محافظ داخلی", correct: false, failReason: "کشیدن سریع اره با زاویه نادرست باعث برش عمیق در قشر مغز و خونریزی مرگبار شد!" },
+                { text: "عبور سیم اره از زیر استخوان با محافظ دورا و برش زاویه‌دار تمیز", correct: true },
+                { text: "وارد کردن اهرم فلزی و شکستن زورکی استخوان", correct: false, failReason: "تلاش برای شکستن استخوان با اهرم فلزی، جمجمه را فرو ریخت!" }
+            ]
+        },
+        {
+            step: 6,
+            title: "مرحله ۶: برداشتن قطعه استخوانی",
+            story: `«دریچه استخوانی آزاد شده است. لکتر پنس را می‌گیرد و می‌گوید:»<br>
+            <em>«به آرامی قطعه جمجمه را بلند کن تا پرده بنفش-خاکستری سخت‌شیشه نمایان شود.»</em><br><br>
+            چطور تکه استخوان را برمی‌داری؟`,
+            options: [
+                { text: "کشیدن محکم استخوان با انبردست قفلی", correct: false, failReason: "کشیدن ناگهانی استخوان به سمت بالا، شریان زیرین را پاره کرد!" },
+                { text: "پرت کردن استخوان سمت سطل زباله", correct: false, failReason: "پرتاب کردن قطعه استخوان به گوشه اتاق باعث آلودگی محیط جراحی شد!" },
+                { text: "جدا کردن ملایم استخوان با الواتور و قرار دادن آن در ظرف سرم استریل", correct: true }
+            ]
+        },
+        {
+            step: 7,
+            title: "مرحله ۷: باز کردن پرده مننژ (سخت‌شیشه یا Dura Mater)",
+            story: `«لایه ضخیم دورا مانند زرهی سخت روی مغز را پوشانده. دکتر لکتر ابزار ظریفی به تو می‌دهد و می‌گوید:»<br>
+            <em>«برای دیدن مغز، باید این زره را به شکل حرف U برش دهی. یک لغزش کوچک یعنی نشت مایع نخاعی و فتق مغزی.»</em><br><br>
+            چگونه دورا را باز می‌کنی؟`,
+            options: [
+                { text: "برش خیلی ریز با تیغ بیستوری 11 و ادامه دادن با قیچی میکرو", correct: true },
+                { text: "کشیدن و پاره کردن دورا با دستکش خونی", correct: false, failReason: "پاره کردن خشن دورا با دست خالی، فشار مغز را به هم ریخت و سوژه به کما رفت!" },
+                { text: "سوزاندن کل پرده با دستگاه کوتر با ولتاژ بالا", correct: false, failReason: "سوزاندن دورا با کوتر باعث ذوب شدن بافت مغز زیرین شد!" }
+            ]
+        },
+        {
+            step: 8,
+            title: "مرحله ۸: شستشوی سرد و کنترل ادم مغزی",
+            story: `«مگس‌پران‌های عروقی روی سطح خاکستری و پرجلوه مغز دیده می‌شوند. دکتر لکتر زمزمه می‌کند:»<br>
+            <em>«مغز از حرارت اتاق کمی متورم شده است. باید متابولیسم را با سرم سرد مهار کنیم تا شیارها واضح‌تر شوند.»</em><br><br>
+            چگونه شستشو می‌دهی؟`,
+            options: [
+                { text: "ریختن آب جوش از کتری اتاق استراحت", correct: false, failReason: "ریختن آب جوش روی مغز باعث پخته شدن پروتئین‌های قشر مغز و مرگ آنی شد!" },
+                { text: "شستشوی ملایم و قطره‌ای با سرم رینگر سرد ۴ درجه", correct: true },
+                { text: "پاشیدن سرکه و آبلیمو برای تمیزی بیشتر", correct: false, failReason: "پاشیدن پرفشار اسید ضعیف، بافت عصبی را تجزیه کرد!" }
+            ]
+        },
+        {
+            step: 9,
+            title: "مرحله ۹: کنار زدن پرده آراکنوئید و تخلیه کنترل‌شده CSF",
+            story: `«فضای زیرعنکبوتیه پر از مایع شفاف بطنی است. لکتر به ساکشن اشاره می‌کند و می‌گوید:»<br>
+            <em>«مایع اضافی باید خارج شود تا حجم درون‌سر کاهش یابد، اما حواست باشد سلول‌های کورتکس را وکیوم نکنی!»</em><br><br>
+            روش کار؟`,
+            options: [
+                { text: "مکیدن مایع با ساکشن صنعتی با دور بالا", correct: false, failReason: "مکش با بالاترین دور جاروبرقی اتاق عمل، بخشی از قشر مغز را داخل لوله کشید و له کرد!" },
+                { text: "کشیدن حوله پارچه‌ای روی سطح مغز", correct: false, failReason: "خشک کردن با حوله معمولی، تمام ساختار نورونی را خراش داد و نابود کرد!" },
+                { text: "سوراخ کردن تدریجی آراکنوئید و ساکشن بسیار آرام مایع زلاله", correct: true }
+            ]
+        },
+        {
+            step: 10,
+            title: "مرحله ۱۰: ردیابی شاخه‌های شریان مغزی میانی (MCA)",
+            story: `«ما در حال نزدیک شدن به اعماق لوب گیجگاهی هستیم. رگ‌های شاخه‌شاخه مانند ریشه‌های درخت تیره روی سطح پخش شده‌اند. لکتر می‌گوید:»<br>
+            <em>«شریان میانی را گم نکن؛ این اتوبان اصلی خون‌رسانی به عمق مغز است.»</em><br><br>
+            چطور مسیر را باز می‌کنی؟`,
+            options: [
+                { text: "هدایت آرام ابزار دیسکتور میکرو در امتداد مسیر اصلی عروق", correct: true },
+                { text: "قطع کردن رگ‌های مزاحم با قیچی معمولی", correct: false, failReason: "بریدن رگ اصلی با قیچی معمولی باعث خونریزی فوران‌مانند و مرگ مغزی فوری شد!" },
+                { text: "بستن دور رگ‌ها با نخ کاموا", correct: false, failReason: "گره‌زدن رگ‌ها با نخ پلاستیکی معمولی جریان خون را قطع و بافت را سیاه کرد!" }
+            ]
+        },
+        {
+            step: 11,
+            title: "مرحله ۱۱: کنار زدن قشر لوب گیجگاهی با اسپاتول",
+            story: `«به ناحیه مورد نظر رسیدیم. قشر گیجگاهی باید با ملایمت عقب رانده شود تا بطن جانبی پدیدار گردد. لکتر هشدار می‌دهد:»<br>
+            <em>«اگر اسپاتول را با فشار بی‌محابا وارد کنی، فیبرهای عصبی سفید مثل رشته‌های پاره گسسته می‌شوند.»</em><br><br>
+            انتخاب شما؟`,
+            options: [
+                { text: "فشار دادن پیچ‌گوشتی چهارسو به اعماق مغز", correct: false, failReason: "فشار دادن پیچ‌گوشتی فلزی ضخیم به داخل مغز، بافت را مثل خمیر پاره کرد!" },
+                { text: "عقب‌بردن تدریجی بافت نرم با اسپاتول نقره‌ای استریل و ریتاردر", correct: true },
+                { text: "وارد کردن قلاب ماهیگیری و کشیدن بافت", correct: false, failReason: "کشیدن بافت با قلاب ماهیگیری باعث متلاشی شدن قشر گیجگاهی شد!" }
+            ]
+        },
+        {
+            step: 12,
+            title: "مرحله ۱۲: ورود به شاخ تحتانی بطن جانبی",
+            story: `«دیواره بطن شکافته شد و مایع بطنی خارج گشت. در کف حفره، ساختار منحنی‌شکل و صورتی‌رنگی مثل یک اسب‌کمان خودنمایی می‌کند. لکتر با چشمان خیره می‌گوید:»<br>
+            <em>«آنجاست... گاوصندوق خاطرات او. پیدایش کردی.»</em><br><br>
+            تایید ساختار کجاست؟`,
+            options: [
+                { text: "تراشیدن بخش خلفی مخچه در پایین سر", correct: false, failReason: "تراشیدن اشتباه مخچه به خیال هیپوکامپ باعث از کار افتادن سیستم تعادل و تنفس سوژه شد!" },
+                { text: "برش دادن عصب بویایی در کف پیشانی", correct: false, failReason: "بریدن پیاز بویایی به خیال حافظه، هیچ کمکی نکرد و فقط بوی بد ایجاد نمود!" },
+                { text: "تایید بصری ساختار آمون‌هورن و هیپوکامپ در کف بطن", correct: true }
+            ]
+        },
+        {
+            step: 13,
+            title: "مرحله ۱۳: قطع اتصالات عصبی و سیناپسی فورنیکس",
+            story: `«هیپوکامپ از طریق فورنیکس به بقیه مغز متصل است. برای خارج کردنش بدون آسیب به خودِ بافت حافظه، باید اتصالات را جدا کنی. لکتر زمزمه می‌کند:»<br>
+            <em>«خیلی ظریف... مثل جدا کردن گلبرگ‌های یک گل سمی از ساقه.»</em><br><br>
+            روش قطع اتصالات؟`,
+            options: [
+                { text: "قطع میکروسکوپی سیناپس‌ها با قیچی مخصوص میکروونوس", correct: true },
+                { text: "کشیدن و پاره کردن اتصال با انبردست بزرگ", correct: false, failReason: "کشیدن ناگهانی بافت با انبردست بزرگ، رگ‌های عمقی را پاره کرد و مغز غرق خون شد!" },
+                { text: "نزدیک کردن فندک اتمی به اعماق بطن", correct: false, failReason: "آب کردن اتصالات با فندک اتمی، بافت مغز را کباب کرد!" }
+            ]
+        },
+        {
+            step: 14,
+            title: "مرحله ۱۴: استخراج سالم هیپوکامپ",
+            story: `«اتصالات آزاد شدند. لکتر ظرف مخصوص نگهداری بافت را جلو می‌آورد و می‌گوید:»<br>
+            <em>«حالا ساختار اسب‌کمان را بدون کوچکترین له شدگی بلند کن و اینجا بگذار تا پیش از شام روی میز آزمایشش کنیم.»</em><br><br>
+            چگونه بافت را برمی‌داری؟`,
+            options: [
+                { text: "گرفتن بافت با انبر بزرگ زغال‌کشی", correct: false, failReason: "گرفتن بافت با انبر زغالی باعث له شدن کامل نورون‌ها و پخش شدن مایعات درون‌سلولی شد!" },
+                { text: "برداشتن بسیار نرم با پنس جراحی عروقی و انتقال به ظرف پاتولوژی", correct: true },
+                { text: "فوت کردن شدید با نی به سمت بیرون سر", correct: false, failReason: "فوت کردن با فوتک به بیرون از جمجمه، بافت را کف اتاق پرت کرد!" }
+            ]
+        },
+        {
+            step: 15,
+            title: "مرحله ۱۵: فعال‌سازی شیمیایی خاطرات گناه‌آلود",
+            story: `«هیپوکامپ بیرون آمده، اما لکتر قطره‌چکانی حاوی محلول محرک عصبی دست‌ساز خودش را برمی‌دارد و می‌گوید:»<br>
+            <em>«قبل از بستن جمجمه، باید بستر عصب‌های باقی‌مانده را تحریک کنیم تا خاطرات سرکوب‌شده جنایاتش مثل سیلاب به مغزش برگردد و عذاب وجدان خفه‌اش کند.»</em><br><br>
+            چقدر و کجا می‌چکانی؟`,
+            options: [
+                { text: "خالی کردن کل شیشه اسید سولفوریک غلیظ روی مغز", correct: false, failReason: "خالی کردن کل شیشه اسید غلیظ روی مغز، تمام بافت را ذوب کرد و سوژه درجا مرد!" },
+                { text: "چکاندن دقیقاً چند قطره استاندارد روی بستر عصب‌های حسی باقی‌مانده", correct: true },
+                { text: "ریختن سس تند مکزیکی روی بافت باز", correct: false, failReason: "ریختن سس تند فلفل قرمز روی بافت مغز، باعث سوزش شدید و مرگ از خنده سوژه شد!" }
+            ]
+        },
+        {
+            step: 16,
+            title: "مرحله ۱۶: بخیه‌زدن پرده دورا (سخت‌شیشه) به صورت آب‌بند",
+            story: `(مانیتور علائم حیاتی ناگهان بوق تندی می‌زند؛ سوژه در تخت بیهوشی عرق سرد کرده و عضلاتش منقبض می‌شوند؛ طعم عذاب وجدان به جانش افتاده است!)<br>
+            لکتر لبخند پهنی می‌زند و می‌گوید:<br>
+            <em>«عالیست... حالا باید بستر را ببندیم. دورا را طوری بدوز که قطره‌ای مایع نخاعی بیرون نزند.»</em><br><br>
+            روش دوخت دورا؟`,
+            options: [
+                { text: "دوختن با نخ پلاستیکی ضخیم گونی و سوزن بزرگ", correct: false, failReason: "دوختن دورا با نخ گونی و سوزن لحاف‌دوزی باعث پارگی پرده و نشت شدید مایع شد!" },
+                { text: "استفاده از منگنه اداری برای بستن دورا", correct: false, failReason: "منگنه کردن پرده با منگنه کاغذ، بافت را پاره کرد و عفونت داد!" },
+                { text: "بخیه‌زدن متوالی و ضدنشت با نخ قابل‌جذب نازک Prolene", correct: true }
+            ]
+        },
+        {
+            step: 17,
+            title: "مرحله ۱۷: فیکس کردن استخوان جمجمه با پلاک و پیچ",
+            story: `«دریچه استخوانی را برگردان سر جایش. لکتر پیچ‌گوشتی جراحی را می‌دهد دستت و می‌گوید:»<br>
+            <em>«جمجمه باید یکپارچه جوش بخورد تا سوژه هنگام فرار متوجه حفره نشود.»</em><br><br>
+            چگونه فیکس می‌کنی؟`,
+            options: [
+                { text: "قرار دادن پلاک‌های تی‌شکل تیتانیومی و بستن پیچ‌های استخوانی خودکار", correct: true },
+                { text: "چسباندن استخوان با چسب نواری پهن کارتن", correct: false, failReason: "چسباندن استخوان با چسب نواری پهن، با اولین حرکت سر کنده شد!" },
+                { text: "رها کردن استخوان بدون هیچ پیچی لابه لای پوست", correct: false, failReason: "گذاشتن شل استخوان بدون پیچ باعث فرو رفتن آن با کوچکترین ضربه شد!" }
+            ]
+        },
+        {
+            step: 18,
+            title: "مرحله ۱۸: دوختن لایه زیرپوستی و اسکالپ",
+            story: `«بخش استخوانی ایمن شد. حالا باید لایه‌های بالایی پوست را ببوسیم و بدوزیم تا ظاهر سر مرتب بماند. لکتر نگاهی به ساعت جیبی‌اش می‌اندازد و می‌گوید:»<br>
+            <em>«مهمانان شام کم‌کم دارند آماده می‌شوند، عجله کن اما دقت را فدای سرعت نکن.»</em><br><br>
+            روش بخیه نهایی پوست؟`,
+            options: [
+                { text: "سنجاق قفلی زدن به لبه‌های پوست سر", correct: false, failReason: "بستن پوست با سنجاق قفلی لباس باعث عفونت شدید و سیاه شدن پوست سر شد!" },
+                { text: "بسته نبدن زخم و رها کردن آن", correct: false, failReason: "رها کردن زخم به حال خود باعث خونریزی روی بالشت شد!" },
+                { text: "بخیه‌زدن لایه به لایه با نخ نایلون جراحی مقاوم به صورت متوالی", correct: true }
+            ]
+        },
+        {
+            step: 19,
+            title: "مرحله ۱۹: پاکسازی نهایی و پانسمان استریل",
+            story: `«بخیه‌ها تمام شد. لکه خون‌های خشک شده دور سر باید پاک شود تا کار تمیز به نظر برسد. لکتر گاز استریل را برمی‌دارد و می‌گوید:»<br>
+            <em>«یک جراح تمیز، هیچ‌وقت اثر انگشت یا کثیفی روی میز کارش باقی نمی‌گذارد.»</em><br><br>
+            چطور تمیزکاری می‌کنی؟`,
+            options: [
+                { text: "اصلاح کردن موهای سر با تیغ معمولی روی زخم تازه", correct: false, failReason: "کشیدن تیغ اصلاح روی سر بخیه‌خورده، همه بخیه‌ها را پاره کرد و خونریزی راه انداخت!" },
+                { text: "پاکسازی ملایم با گاز استریل آغشته به بتادین و زدن باند پیچی تمیز دور سر", correct: true },
+                { text: "خالی کردن سطل آب کثیف روی سر سوژه", correct: false, failReason: "پاشیدن سطل آب کثیف روی سر بیمار، محیط را گل‌آلود کرد!" }
+            ]
+        },
+        {
+            step: 20,
+            title: "پایان شاهکار جراحی مغز و اعصاب! 💀🍽️",
+            story: `<strong>دکتر هانیبال لکتر دستکش‌های خونی‌اش را درمی‌آورد، با دستمال ابریشمی تمیز می‌کند و با لبخندی سرشار از رضایت و شیطنت می‌گوید:</strong><br><br>
+            «فوق‌العاده بود... از گام اول تا مرحله بیستم، بدون نقص و با بالاترین دقتِ سایکوپاتیک پیش رفتی. سوژه ما اکنون با چشمانی باز و ذهنی مملو از یادآوری خاطرات گناه‌آلودش روی تخت لرزش می‌کند؛ طعمِ شیرینِ عذاب وجدان در تمام رگ‌هایش جریان یافته و آماده است تا پیش از ضیافت شام، میزبان ما باشد.<br><br>
+            تو یک دستیار جراحی بی‌نظیر، بی‌رحم و باهوش هستی. میز شام آماده است... زنده باد دقتِ تو در این تاریکی!»`,
+            type: "outro"
+        }
+    ];
+
+    function openHannibalGame() {
+        dashboardMain.style.display = 'none';
+        minigameView.style.display = 'flex';
+        renderHannibalStep(0);
+    }
+
+    function renderHannibalStep(stepIdx) {
+        const data = hannibalSteps[stepIdx];
+        let html = `<h3 class="text-red" style="margin-bottom: 15px;">${data.title}</h3>`;
+        
+        if (data.type === "intro") {
+            html += `
+                <div class="story-text">${data.story}</div>
+                <button class="dark-btn" onclick="renderHannibalStep(1)" style="margin-top: 15px;">شروع جراحی (قدم اول)</button>
+            `;
+        } else if (data.type === "outro") {
+            html += `
+                <div class="story-text" style="border-right-color: #33ff33;">${data.story}</div>
+                <button class="dark-btn" onclick="closeMiniGame()" style="margin-top: 15px;">بازگشت به لیست سیاه</button>
+            `;
+        } else {
+            html += `<div class="story-text">${data.story}</div>`;
+            
+            let shuffledOptions = [...data.options];
+            for (let i = shuffledOptions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffledOptions[i], shuffledOptions[j]] = [shuffledOptions[j], shuffledOptions[i]];
+            }
+
+            html += `<div style="display: flex; flex-direction: column; gap: 10px;">`;
+            shuffledOptions.forEach(opt => {
+                if (opt.correct) {
+                    const nextStep = stepIdx + 1;
+                    html += `<button class="option-btn" onclick="renderHannibalStep(${nextStep})">${opt.text}</button>`;
+                } else {
+                    const escapedReason = opt.failReason.replace(/'/g, "\\'");
+                    html += `<button class="option-btn" onclick="hannibalFail('${escapedReason}')">${opt.text}</button>`;
+                }
+            });
+            html += `</div>`;
+        }
+        minigameContent.innerHTML = html;
+    }
+
+    function hannibalFail(reason) {
+        minigameContent.innerHTML = `
+            <h3 class="text-red" style="margin-bottom: 15px;">افتضاح بار آمد! خطای مرگبار در جراحی!</h3>
+            <div class="story-text" style="border-right-color: #ff0000; color: #ff9999;">
+                ${reason}<br><br>دکتر لکتر با سردی عینک خون‌آلودش را برمی‌دارد، آهی می‌کشد و می‌گوید: «وای... چه حیف شد، سوژه زیر دستت تلف شد و فرصت عذاب کشیدن را از دست داد. باید از اول امتحان کنی و این بار بیشتر فکر کنی... خیخیخی!»
+            </div>
+            <button class="dark-btn" onclick="openHannibalGame()" style="margin-top: 15px;">تلاش مجدد جراحی از اول</button>
+        `;
+    }
+</script>
+
+<script> 
+    // --- JACK SPARROW & DARK-THEMED ADVENTURE ---
+    const jackSparrowSteps = [
+        {
+            step: 0,
+            title: "مقدمه: در میخانه‌ای دودی و نمور",
+            story: `در میخانه‌ای دودی و نمور در «تورتوگا» نشسته‌ای. هوا از بوی عرق نیشکر و تنباکوی ارزان پر شده. روبه‌رویت، مردی در حال مشاجره با صاحب میخانه است که حرکات نامتعادلش نشان از سگ مستی میدهد. تو او را میشناسی. امکان ندارد صدای نکره جک اسپارو به این زودیا از یادت برود. نوشیدنی ات را در دست گرفته ای و با نیشخندی تماشا میکنی.<br><br>
+            <em>«مردک، بهت میگم این سکه باارزش تر از اونیه که بخوام برای دو تا نوشیدنی بدمزه معاوضه اش کنم»</em>.<br><br>
+            نگاهت روی سکه‌ی طلای عجیبی که دور از دسترس کالین شل و کوتوله نگه داشته قفل میشود، روی آن نشانِ یک اختاپوسِ سه‌چشم می‌درخشد. کالین برافروخته است: <em>«باید قبل از حروم کردن نوشیدنی و غذای من فکر اینجاشو میکردی»</em>. و خنجر بزرگی از پشت لباسش بیرون میاورد. چشم های خمار جک اسپارو گشاد میشود و چند قدم به عقب تلوتلو میخورد.`,
+            options: [
+                { text: "پول نوشیدنی و غذای جک رو پرداخت میکنم", correct: true },
+                { text: "از میخانه خارج میشوم من برای این دردسرها زیادی پیرم", correct: false, failReason: "آهاااا میدانستم وسوسه میشی این رو انتخاب کنی!😒 اما این یک تله بود خنگول هویجی(هههههههههه)! شما تازه 21 سالت شده ابله. و باید بدونی که توی این ماموریت شما عاشق دردسری😊" }
+            ]
+        },
+        {
+            step: 1,
+            title: "مرحله ۲: سکه",
+            story: `از وقتی نگاهت به اون سکه افتاد، تماشای بیرون انداخته شدن و کتک خوردن جک اسپارو برایت بی اهمیت شد. تو خوب میدانی آن سکه چیست و میخواهی هرطور شده به دستش بیاوری. یک کیسه کوچک پر از سکه از جیبت درمیاری و به سمت کالین شل پرتاب میکنی. <em>«مال اون رو هم بزن به حساب»</em>. کالین کیسه پول را در هوا با خنجرش میگیرد و غرولندکنان میرود رد کارش.<br><br>
+            جک با قیافه ای که انگار جوراب بوگندوی خودش را بو کشیده، بهت زل می‌زند. شانه بالا میندازی: <em>«من آدم خوش‌قلبیم»</em>.<br><br>
+            <em>«چرت نگو، قیافت آشنا میزنه و این حتما یه نوع انتقام عجیب غریب بود»</em>. چند قدم نزدیک میشود و با صدای آرام میپرسد: <em>«احیانا... تو همونی نیستی که خواهرش...»</em> با دیدن قیافه ات، گلویش را صاف میکند: <em>«نه خداروشکر اون یارو الان تو جزیره دومینیکا داره دنبال جنازم میگرده»</em>.<br><br>
+            نگاهی به سکه درخشان توی دستش میندازی. جک نگاهتو دنبال میکند و با نیشخند سکه را بین انگشتانش میچرخاند. <em>«یه چیز خیلی باارزشه»</em>. طعنه‌آمیز میخندی: <em>«فکر نمیکنم یه تیکه فلز ارزش خاصی داشته باشه»</em>. جک ابرو بالا می‌اندازد و با صدایی که ترکیبی از مستیِ ساختگی و زیرکی است می‌گوید: <em>«گوش کن رفیق، این سکه… یه کلیده. نه برای صندوقچه‌ی طلا، بلکه برای باز کردن قفلِ یه در که اصلاً وجود ندارد»</em>. کمی فکر میکند: <em>«میخوای باهم پیداش کنیم؟»</em><br><br>
+            <em>«میتونی کمی بیشتر ریگی به کفشت باشه؟»</em> جک دستانش رو به نشانه تسلیم بالا میاره: <em>«من فقط میخواستم لطفتو جبران کنم. شنیدم پشت اون در گنیجنه ای هست که همه خواسته‌هات رو برآورده میکنه و درضمن خیلیا هستن که دنبال این میگردن. عاقلانه نیست زیاد از حد پیش خودم نگه دارمش»</em>.<br><br>
+            دوباره به سکه نگاه میکنی، سه چشم اختاپوس بهت خیره شده‌اند. تو خوب میدانی این سکه چیست و ماجرای "دری که وجود ندارد" تا چه اندازه پرت و پلاست. تو قبلا هم نام جزیره مردگان و کلید سه چشمش را شنیده‌ای. اما جک که این را نمی‌داند. <em>«چه سندی برای حرفات وجود داره؟»</em><br><br>
+            قبل از اینکه جک بتواند پاسخ بدهد، ناگهان صدای برخوردِ چکمه‌های سنگین نگهبانانِ شرکت هند شرقی از بیرون میخانه شنیده می‌شود. جک به سمت در میخانه اشاره می‌کند: <em>«فقط میتونم اینو بگم که اونا این دفعه فقط دنبال من نیستن»</em>.`,
+            options: [
+                { text: "برای انتقام گرفتن از جک، با سکه از در پشتی فرار میکنم", correct: false, failReason: "جک از پشت سرت داد می‌زند: «عالی بود احمق! الان تمرکز نگهبان‌ها فقط روی توعه که هیچ نقشه‌ای هم نداری. من می‌روم یک شراب دیگر بگیرم.»<br><br>تو تنها و با سکه‌ای در دست در میان پنج نگهبانِ خشمگین گیر می‌افتی." },
+                { text: "معامله رو قبول میکنم به شرطی که سکه پیش من باشد.", correct: true }
+            ]
+        },
+        {
+            step: 2,
+            title: "مرحله ۳: تعقیب و گریز",
+            story: `<em>«باشه، اسپارو، من بهت کمک میکنم اون گنج لعنتی رو پیدا کنم، ولی به شرطی که سکه رو بدی بهم»</em>.<br><br>
+            همان لحظه نگهبان ها وارد میخانه می‌شوند. یکی از آن‌ها به سمت جک و سکه‌ای که توی دستش است اشاره می‌کند: <em>«اونجاست، بگیریدش»</em>. جک بهت چشمک می‌زند و می‌گوید: <em>«خودت گفتی، نه من»</em>. و سکه را در جیبت میندازد و به سمت پنجره پشتی فرار میکند. یکی از نگهبان ها داد میزند: <em>«اون یه همدست داره، سکه پیش اونه، بگیریدش»</em>.`,
+            options: [
+                { text: "همدستیم رو با اسپارو انکار میکنم و سکه رو به نگهبان‌ها تحویل میدم.", correct: false, failReason: "تو نه تنها سکه رو از دست دادی، بلکه توسط نگهبان‌های هند شرقی بازداشت شدی تا برای دستگیری جک اسپارو ازت بازجویی کنی.<br><br>ریدی خنگول جان... دوباره تلاش کن." },
+                { text: "بدون معطلی پشت سر جک شروع به دویدن میکنم.", correct: true },
+                { text: "پنهان میشم.", correct: false, failReason: "پیش خودت چی فکر کردی؟ نگهبان‌ها تو رو دیدند و حالا هم سکه و هم آزادیت رو از دست دادی." }
+            ]
+        },
+        {
+            step: 3,
+            title: "مرحله ۴: اسکله تورتوگا ",
+            story: `- لعنت بهت اسپارو.<br><br>
+            پنجره پشتی میخانه مستقیم به کوچه‌ای باریک و خیس باز می‌شود. تو اول بیرون می‌پری و روی زانوهایت فرود می‌آیی، در حالی که صدای موسیقی و دعوای داخل میخانه را هنوز می‌شنوی. جک که بعد از تو از پنجره بیرون می‌پرد، روی یک بشکه‌ی خالی فرود می‌آید اما متأسفانه بشکه زیر پایش می‌شکند و کاپیتان اسپارو پخش زمین می‌شود.<br><br>
+            همانطور که بلند می‌شود و زیر لب فحش می‌دهد، لباسش را مرتب می‌کند. با دیدن نیشخند معنی‌دارت، یک انگشتش را به سمتت می‌گیرد: <em>«این اتفاق نیفتاد»</em>. - خیلی هم افتاد. - من فقط تصمیم گرفتم زمین رو از نزدیک بررسی کنم. - تو نیاز داری کمتر بنوشی.<br><br>
+            - هی، اونا اونجان، بگیریدشون. با دیدن اولین سرباز که از لبه پنجره آویزان شده بود، تو و جک شروع به دویدن می‌کنید.<br><br>
+            نیم ساعت بعد: اسکله‌ی تورتوگا زیر باران شلوغ‌تر از همیشه است. صدای فریاد باربرها، زنجیر لنگرها و چرخ‌های خیس گاری‌ها در هم پیچیده و از طرف دیگر، صدای سوت نگهبان‌های شرکت هند شرقی هر لحظه نزدیک‌تر می‌شود.<br><br>
+            جک بدون اینکه سرعتش را کم کند، از میان جمعیت عبور می‌کند و ناگهان کنار یکی از کشتی‌های کوچک اسکله می‌ایستد. کشتی ظاهر چندان باشکوهی ندارد و بدنه‌اش خط‌وخش افتاده. اما بادبان‌ها آماده‌ی دریانوردی‌اند. جک نیشخندی می‌زند و به کشتی اشاره می‌کند: <em>«خودشه، درست همون چیزی که نیاز داریم»</em>.<br><br>
+            جک روی سکان می‌پرد و تو هم به دنبال او پا به عرشه می‌گذاری. ناگهان از پشت چند صندوق بار، مردی خواب‌آلود سر بلند می‌کند. بعد مرد دوم، سوم و چندنفر دیگر از کنار کابین بیرون می‌آیند. هر سه مسلح‌اند و مشخص است که نه مسافرند و نه اتفاقی سر از این کشتی درآورده‌اند.<br><br>
+            مرد اول به جک خیره می‌شود: <em>«این کشتی صاحاب داره»</em>. جک نگاهی به اطراف می‌اندازد؛ انگار دنبال صاحب کشتی می‌گردد: <em>«بله. متأسفانه من هم همین الان فهمیدم»</em>.<br><br>
+            صدای سوت نگهبان‌ها دوباره از اسکله بلند می‌شود. این بار خیلی نزدیک‌تر. جک آرام به تو نگاه می‌کند. بعد به خدمه. کشتی هنوز در بندر است و برای حرکت آماده است. فقط یک مشکل وجود دارد: خدمه‌ای که روی عرشه ایستاده‌اند ظاهراً هیچ علاقه‌ای ندارند کشتی‌شان را به دو دزد دریایی واگذار کنند.`,
+            options: [
+                { text: "با پول خدمه کشتی رو میخرم.", correct: true },
+                { text: "خدمه رو متقاعد میکنم که جک کاپیتان است.", correct: false, failReason: "بچه گول نمیزنی که!<br><br>اونا از اینکه سعی داشتی سرشون شیره بمالی عصبانی میشن و تموم داراییتون رو میدزدن." },
+                { text: "برای دزدیدن کشتی اقدام میکنم.", correct: false, failReason: "بقیه خدمه از داخل کشتی سر و کله شون پیدا میشه.<br><br>اونا شما رو دستگیر میکنن و تحویل مأمورها میدن." }
+            ]
+        },
+        {
+            step: 4,
+            title: "مرحله ۵: محموله محرمانه",
+            story: `از داخل کیف کمریت، سه تا کیسه پر از سکه درمیاری و پیش پای خدمه روی زمین میندازی. یکی‌شان کیسه‌ها را از روی زمین برمیدارد و داخلشان را چک می‌کند. جک از فرصت استفاده می‌کند: <em>«بله، ما پول داریم. و این تازه فقط یه کمشه، این رفیقِ ما...»</em><br><br>
+            بدون توجه به نگاه تندی که به او انداکتی، دستش را روی شانه‌ات می‌گذارد: <em>«.... بچه مایه‌داره و میتونه خیلی بیشتر از اینا بهتون بده»</em>. با صدای آروم و جوری که فقط جک صدایت را بشنود زمزمه می‌کنی: <em>«این همه پولم بود»</em>.<br><br>
+            جک حرفت را نادیده می‌گیرد. - اگه با ما همکاری کنید، آقایون... شما ثروتمند میشین. خدمه با تردید به تو و بعد به همدیگر نگاه می‌کنند. یکی از آنها که یک چشمش کور است رو به هم‌قطارانش، می‌گوید: <em>«به هر حال که ناخدا دیر کرده و من از اون پیر شیک پوش خرفت متنفرم»</em>. چند نفر دیگر هم با تردید سر تکان می‌دهند. جک دستانش را به هم می‌کوبد: <em>«خب آقایون... به نظر میاد که ما آماده حرکتیم»</em>.<br><br>
+            چند ساعتی از خروجتان از تورتوگا گذشته. ساحل دیگر دیده نمی‌شود و کشتی کوچک، با باد نسبتاً مساعد، آرام روی آب پیش می‌رود. مدتی بعد متوجه می‌شوی جک ناپدید شده. کشتی را جست‌وجو می‌کنی و در نهایت او را در انبار چمپاتمه زده پیدا می‌کنی. انبار کوچک کشتی تقریباً خالی است. چند بشکه، طناب‌های اضافی و مقداری آذوقه گوشه‌وکنار چیده شده، اما در انتهای اتاق سه صندوق بزرگ دیده می‌شوند که با زنجیر به کف کشتی بسته شده‌اند.<br><br>
+            روی هر سه صندوق، نشان شرکت هند شرقی حک شده است. پوزخند می‌زنی: <em>«حالا قضیه روشن‌تره. لعنت بهت اسپارو! سکه رو که از شرکت هند شرقی دزدیدی و خیلی تصادفا تونستی کشتی درب‌داغونی که در حال حمل محموله محرمانه اوناست رو هم پیدا کنی؟ شانس عجیب غریبی داری، نمیشه فهمید خوش‌شانسی با بدشانسی»</em>. جک شانه بالا می‌اندازد: <em>«خب، حالا می‌تونیم تصمیم بگیریم که می‌خوایم با این دردسر جدید آشنا بشیم یا بندازیمش توی دریا»</em>.`,
+            options: [
+                { text: "محموله رو باز میکنم.", correct: true },
+                { text: "محموله رو توی دریا میندازم.", correct: false, failReason: "برای پیدا کردن مسیر به صندوقچه‌ها نیاز داشتی.<br><br> به لطف تصمیمت، تو و جک برای همیشه در دریا گم شدید💀" }
+            ]
+        },
+        {
+            step: 5,
+            title: "مرحله ۶: نقشه جزیره",
+            story: `قفل یکی از صندوق‌ها را می‌شکنی و درِ آن را بالا می‌دهی. انتظار طلا، اسلحه یا چیزی مشابه را داری؛ اما داخل صندوق ردیف‌هایی از شیشه‌های کوچک و مهروموم‌شده قرار گرفته است. مایع تیره‌ای درونشان حرکت می‌کند و روی هر شیشه شماره‌ای حک شده است. جک یکی از شیشه‌ها را برمی‌دارد و مقابل نور نگه می‌دارد: <em>«نمیدونم چه کوفتیه.»</em><br><br>
+            - پس بذارش زمین.<br>
+            <em>«داشتم همین کار رو می‌کردم»</em>.<br><br>
+            یکی از شیشه‌ها را سر جایش می‌گذارد. زیر ردیف شیشه‌ها، محفظه‌ی باریکی از چوب پیدا می‌شود. داخل آن یک بوصله‌ی کوچک دریایی قرار دارد؛ قدیمی، اما سالم. آن را بیرون می‌آوری ولی برخلاف انتظارت، عقربه به سمت شمال اشاره نمی‌کند، چند بار می‌چرخد و در نهایت مستقیماً به سمت محفظه کوچکی که در آن سکه را نگه می‌دارید، اشاره می‌کند.<br><br>
+            - خوبه برای پیدا کردن جزیره بهش نیاز داریم.<br><br>
+            رو به جک ابرو بالا می‌اندازی: <em>«فکر می‌کردم سکه کلید گنجه.»</em><br><br>
+            جک لبخند کجی می‌زند: <em>«و گنج توی یه جزیره است.»</em><br><br>
+            - آره جزیره مردگان.`,
+            options: [
+                { text: "-من فقط میخواستم ببینم این نمایش مسخره‌ات تا کی ادامه داره ولی به اندازه کافی سرگرم شدم. خوش گذشت اسپارو. (جدا کردن راهت از جک)", correct: false, failReason: "نه دیگه، این همه کد ننوشتم وسط داستان بخوای بپیچونی. جدا فکر کردی حق انتخابی داری? 😌" },
+                { text: "-مهارت چاخان‌گوییت تحلیل رفته، ولی خوشبختانه من آدم بخشنده‌ایم... یا شایدم حوصله ام سر رفته!", correct: true }
+            ]
+        },
+        {
+            step: 6,
+            title: "مرحله ۷: انتخاب مسیر",
+            story: `کشتی با باد نسبتاً آرامی به سمت آب‌های آزاد پیش می‌رود. جک در کابین، چراغ روغنی کوچکی روشن کرده و روی میز خم شده است. وارد می‌شوی و چشمت به نقشه‌ای قدیمی که روی میز پهن کرده می‌افتد. به نقشه نگاه می‌کنی. چند خط ساحلی محو، تعدادی نشانه‌ی دریایی و مسیری قرمز روی کاغذ کشیده شده که از میان آب‌ها به نقطه‌ای دوردست می‌رسد. در انتهای مسیر، دایره‌ی خالی قرار دارد؛ بدون نام، بدون مختصات و حتی بدون شکل مشخص.<br><br>
+            سه نشانه در مسیر قرمز دیده می‌شود: تصویری شبیه فانوس، جمجمه‌ای کوچک و همان دایره‌ی خالی. مسیر از هر سه عبور می‌کند. در کنار نقشه یک تکه کاغذ کوچک‌تر و قدیمی با یک سری نماد محو وجود دارد که روی آن مسیری باریک دیده می‌شود. این مسیر برخلاف مسیر قرمز، از فانوس عبور کرده و مستقیماً به دایره‌ی خالی می‌رسد.<br><br>
+            تو نقشه را بررسی می‌کنی: <em>«خیلی عجیبه. اسم نداره، خط ساحلی نداره و حتی جهت جغرافیایی هم مشخص نکرده»</em>.<br><br>
+            جک شانه بالا می‌اندازد: <em>«قرار نبوده پیدا کردنش راحت باشه»</em>.<br><br>
+            - یا نقشه جعلیه.<br><br>
+            جک مخالفت می‌کند: <em>«نقشه معتبرتر از یک تیکه کاغذه»</em>.<br><br>
+            - بستگی به کسی داره که اون رو کشیده.<br><br>
+            جک با طعنه می‌گوید: <em>«خب شما چجوری پیشنهاد می‌کنید ادامه بدیم، کاپیتان؟»</em>`,
+            options: [
+                { text: "مسیر اول", correct: false, failReason: "جک سکان را می‌چرخاند و کشتی وارد مسیری می‌شود که روی نقشه مشخص شده است. چند ساعت اول هیچ اتفاقی نمی‌افتد اما هرچه جلوتر می‌روید، دریا غیرعادی‌تر می‌شود. ناگهان باد می‌خوابد... آب بیش از حد آرام می‌شود و مه از سطح دریا بالا می‌آید. جک سرعت کشتی را کم می‌کند و سعی می‌کند از میان مه عبور کند.<br><br>تق.<br><br>به اطراف نگاه می‌کنی. باردیگر صدای برخورد چیزی با بدنه می‌آید و اینبار کشتی به شدت تکان می‌خورد. جک سکان را می‌چرخاند، اما دیر شده. بدنه‌ی کشتی به صخره کشیده می‌شود و شکاف بزرگی در قسمت زیرین ایجاد می‌کند. آب وارد انبار می‌شود و کشتی به یک سمت خم می‌شود. تو سراسیمه نقشه را درمی‌آوری و نگاهی بهش می‌اندازی. تازه متوجه می‌شوی علامت جمجمه دقیقاً محل همین صخره‌ها را نشان می‌داده است. جک نگاهی به نقشه می‌اندازد و می‌گوید: «به نظرم نقشه از اول با ما صادق نبود».<br><br>-نقشه جعلی بود.<br><br>جک به آب بالا آمده در کف کابین نگاه می‌کند.<br><br>-من ترجیح می‌دم بگیم رابطه‌مون با نقشه به پایان بدی رسید.<br><br>کشتی بیشتر خم می‌شود. دیگر فرصتی برای ادامه‌ی مسیر نیست." },
+                { text: "مسیر دوم", correct: true }
+            ]
+        },
+        {
+            step: 7,
+            title: "مرحله ۸: دردسر ",
+            story: `روی عرشه ایستاده‌ای و مسیر روی تیکه کاغذ کهنه را با خشکی‌هایی که در دوردست نمایانند، بررسی می‌کنی. یکی از افراد خدمه که کک‌ها و شپش‌ها روی ریش بلندش رقصان است، پیشت می‌آید. تو حتی به خودت زحمت یادگرفتن نام آنها را هم نداده‌ای. ریش شپشی گلویش را صاف می‌کند: <em>«ااااا... کاپیتان...»</em>.<br><br>
+            <em>«اشتباه گرفتی، کاپیتان استینک داخل کابین داره تخلیه غریزه انجام میده»</em>. برای اینکه به دردسر نیفتی، برای جک از یه نام جعلی استفاده کردی. ریش شپشی کمی برافروخته ادامه می‌دهد: <em>«ببین آدم حسابی! ما دنبال یه بهونه بودیم که کاپیتانمون رو جا بذاریم چون تبدیل به یه نوچه اون شرکت کوفتی شده بود و مارو هی مجبور می‌کرد اموراتشو انجام بده. با خودمون گفتیم هم از شر اون خلاص میشیم، هم وقتی شمارو به مقصد رسوندیم، مزد خوبی میگیریم ولی اونجا رو ببین»</em>.<br><br>
+            با دست به نقطه‌ای نزدیکتون اشاره می‌کند: <em>«مارو باش کشتیمونو تقدیم کی کردیم.. اون تقاطع صخره که میبینی، حتی کشتی کوچیک ما هم ازش رد نمیشه، پس یا تغییر مسیر بده یا ما یه تغییراتی تو سلسله مراتب اینجا بدیم»</em>.`,
+            options: [
+                { text: "به خاطر اینکه جرعت کرد برامون تعیین تکلیف کنه، ازش درس عبرت می‌سازم.", correct: false, failReason: "تو با خشونت مرد رو تهدید میکنی و به بقیه دستور میدی که اونو تو یکی از انبارها زندانی کنند. اما خدمه به تو وفادار نیستند و حرکت نبوغانه تو باعث بروز یک شورش میشه.<br><br>اونها تو و جک رو لخت کرده و تو دریا می‌اندازند😁😌" },
+                { text: "بهش واقعیت رو میگم.", correct: false, failReason: "تو راجب سکه و جزیره مردگان همه چیز رو به اون خدمه میگی، وقتی خدمه میفهمن که شما از شرکت هندشرقی دزدی کردین، قید نفرت شخصی رو میزنن و شما رو زندانی میکنن تا تحویل مامورا بدن و پول خوبی به جیب بزنن 🤡" },
+                { text: "پاسش میدم به اسپارو، به هر حال سفر اونه، شرش هم مال خودش.", correct: true }
+            ]
+        },
+        {
+            step: 8,
+            title: "مرحله ۹: فرار اضطراری",
+            story: `رو به مرد می‌گویی: <em>«من اینجا نقشی ندارم. این موضوع رو با کاپیتان در میون بذار»</em>. لبخند می‌زنی: <em>«برای اون هیچ چیز مهم‌تر از خدمه‌اش نیست»</em>. او را که دست به سر کردی؛ مرد ریشو ناامید به دنبال کاپیتان داخل کابین می‌رود.<br><br>
+            ساعتی به تاریک شدن هوا نزدیک می‌شود و تو هنوز مشغول وارسی مسیر آب و خشکی هستی که از طرف راستت صدای سوت کوتاهی را می‌شنوی. سرت را برمی‌گردانی و جک را می‌بینی که پشت یکی از دکل‌های فوقانی خم شده. <em>«پسست... پستت... هی. هی»</em>. دور و اطراف نگاهی می‌اندازی. کشتی به طرز عجیبی ساکت و خلوت است. به سمت جک می‌روی: <em>«چی شده؟ خدمه کجان؟»</em><br><br>
+            <em>«تقریباً مطمئنم که تو آشپزخونه دارن نقشه می‌کشن چه بلایی سر ما بیارن»</em>. چشم‌هایت گرد می‌شود: <em>«منظورت چیه؟»</em> جک سوالت را نادیده می‌گیرد و کیفی را توی بغلت می‌اندازد: <em>«از این با جونت نگهداری کن، من میرم قایق یدک رو آزاد کنم، دم صخره‌ها جیم می‌شیم»</em>.<br><br>
+            برمی‌گردی و به سرعت وارد کابین می‌شوی. اگر اوایل برایت سوال بود که چرا شرکت هند شرقی محموله‌ای به این مهمی را با چنین کشتی داغانی منتقل می‌کند، در این مدت جواب سوالت را گرفته بودی. کشتی قدیمی و بسیار کوچک است اما درونش ده‌ها راه مخفی و سوراخ‌سمبه دارد و یک چیزی بهت می‌گفت این خدمه تازه استخدام‌شده جدید، از همه راه‌های مخفی خبردار نیستند. زیر پنجره پشتی کابین، سطح زمین چوبی را با پا امتحان می‌کنی و بعد ضربه محکمی می‌زنی. لایه رویی چوب می‌شکند و در مخفی زیرین، تحت تأثیر فشار باز می‌شود.<br><br>
+            از راه مخفی به پایین سر می‌خوری، به امید اینکه به جای درستی ختم شود. انتهای راه، نوری نمایان می‌شود و به زودی می‌فهمی که از پنجره پاشنه کشتی سردرآوردی. این خبر خوبی است. خبر بد این است که از این‌طرف شیشه، صخره‌ها به طرز ترسناکی نزدیک به نظر می‌آیند.`,
+            options: [
+                { text: "با دسته خنجر شیشه رو میشکونم.", correct: true },
+                { text: "از راهی که اومدم برمیگردم.", correct: false, failReason: "تو راهتو برمی‌گردی و دوباره سر از کابین درمیاری اما اینبار کابین خالی نیست!<br><br>تو زندانی میشی و بعدتر هم مامورهای شرکت هند شرقی اعدامت می‌کنن 💀" },
+                { text: "منتظر میمانم تا جک بهم علامت بدهد.", correct: false, failReason: "تو به امید جک همونجا منتظر می‌مونی اما خبری ازش نمیشه و وقتی می‌فهمی که خیلی دیر شده!<br><br>کشتی تو و سرنشینانش رو مایل‌ها از جزیره دور می‌کنه.💀" }
+            ]
+        },
+        {
+            step: 9,
+            title: "مرحله ۱۰: سیم آخر",
+            story: `با دسته خنجر چند ضربه محکم به شیشه می‌زنی. خوشبختانه به خاطر اینکه کشتی قدیمی است، علاوه بر شکسته شدن شیشه، چهارچوب پنجره هم از جا درمی‌آید. نیمه بالایی بدنت را از آن رد می‌کنی و به دنبال جک اطراف را می‌گردی. صدای داد و فریاد از داخل کشتی به خاطر موقعیت امواج، محو شده‌اند اما یک حسی بهت می‌گوید، اگر جک خودش را نجات داده باشد، خدمه کشتی بیشتر از گرفتن او نگران برخورد کشتی با صخره‌ها خواهند بود.<br><br>
+            - هی. هی. تارزان!». جک از داخل قایق برایت دست تکان می‌دهد. تنها مشکل این است که او در فضای بین تقاطع صخره‌ها در فاصله حداقل 220 فوت دورتر از کشتی قرار دارد. صدای برافراشته شدن بادبان‌های عقبی بهت خبر می‌دهد که کشتی فقط قرار است از همین که هست دورتر شود. کیف را دور کمرت سفت می‌کنی و در حالی که انواع و اقسام فحش‌ها را به جک و خود لعنت می‌نثار می‌کنی، به درون آب می‌پری.<br><br>
+            تو قایق خیس و آب‌کشیده می‌نشینی و نفس نفس می‌زنی. جک دستش را به سمتت دراز می‌کند و با لبخند کجی می‌گوید: <em>«کیف لطفاً»</em>.`,
+            options: [
+                { text: "هلش میدم تا بیفته تو آب", correct: true }
+            ]
+        },
+        {
+            step: 10,
+            title: "مرحله ۱۱: روی آب‌های طوفانی",
+            story: `جک دستش را به سمتت دراز کرده و با لبخند منتظر است. بهش نزدیک می‌شوی و کیف را از کمرت باز میکنی. لبخندش گشادتر می‌شود اما همینکه می‌خواهد کیف را از دستت بگیرد، با کف دست ضربه محکمی به سینه‌اش می‌زنی و او را به عقب هل می‌دهی. جک با فریادی درون آب میفتد.<br><br>
+            رضایت در سراسر وجودت شکفته می‌شود.<br><br>
+            جک سریعا خودش را به سطح آب می‌رساند. - اوکی....». نفس نفس می‌زنی. - این تقصیر من بود برای اینکه گاردمو پایین آوردم...». به سمت قایق شنا می‌کند. .-....و خودم را .. در معرض... نیت‌های شوم... تو بی‌دفاع گذاشتم». با یک دست لبه قایق را می‌گیرد. - حتی فکرشم نکن». خنجرت را بیرون میاوری و به سمت دستش نشونه می‌گیری. جک سریع دستش را عقب می‌کشد: <em>«هی.. هی... من هنوز دستمو نیاز....»</em>. حرفش را قطع میکنی: <em>«یه دلیل بیار برای اینکه همینجا تن لشتو ول نکنم»</em>. جک با خنده ای عصبی می‌گوید: <em>«-چون هیچ سرگرمی‌ای توش نیست؟»</em>. نگاه تاریکی بهش میندازی که باعث می‌شود خنده‌اش قطع شود. تیغه را به نشانه تهدید به سمتش می‌گیری: <em>«- تو منو فریب دادی، یه روده راست از دهنت بیرون نیومد...»</em>.<br><br>
+            <em>«-تو از اول میدونستم جریان گنج چرت و پرته، پس از لحاظ تکنیکی من فریبت ندادم»</em>. - چه تضمینی وجود داره من رو تو اون جزیره ول نکنی؟ چرا باید ذره‌ای کمکت کنم؟». - چون من میدونم چیزی که دنبالشی، کجاست». یک لحظه مکث میکنی، انتظار شنیدن این حرف را داشتی. جک دوباره با دست لبه قایق را می‌گیرد و اینبار با چاقو به سمتش حمله نمیکنی. - من قبلا تو جزیره مردگان بودم، فکر میکنی چجوری این سکه رو به دست آوردم؟». - و؟».<br><br>
+            <em>«-و من اونو اونجا دیدم»</em>. با چهره‌ای خشک می‌گویی: <em>« دروغ میگی»</em>. - دروغ نمیگم». خودش را از لبه بالا می‌کشنید و درون قایق پهن می‌شود.  <em>«-....بین....اونجا یه چیزی هست که من میخوام و اونجا یه چیزی هست که تو میخوای. پس منطقیه که ما..»</em>. با دست به خودش و بعد تو اشاره می‌کند. <em>«-برای چیزایی که میخوایم بریم اونجا»</em>. انگشتش را به سمت روبرو می‌گیرد.<br><br>
+            <em>«-اونجایی که داری نشون میدی میره سمت دره، مسیر ما اون سمتی میره»</em>. جک انگشتش را جمع می‌کند و نیشخند میزند: <em>« میبینی؟ مشارکت ما داره عالی پیش میره»</em>.`,
+            options: [
+                { text: "مرحله بعد", correct: true }
+            ]
+        },
+        {
+            step: 11,
+            title: "مرحله ۱۲: نقشه‌ی دوم",
+            story: `دم‌ دمای طلوع آفتاب بالاخره نمای خشکی را می‌بینید.<br><br>
+            قایق را در فاصله‌ای از ساحل متوقف می‌کنید. جک یک بار دیگر دستش برای گرفتن کیف به سمتت دراز می‌کند. - مثل اینکه یادت رفت آخرین بار چیشد». جک چشمانش را در حدقه می‌چرخاند، در حالی که دستش را عقب می‌کشد می‌گوید: <em>«اگه با این موضوع که تنها وسیله‌ای که بخوایم باهاش از جزیره خارج بشیم، روی امواج به ناکجا آباد بره، مشکلی نداری...»</em>. روی پاشنه پا می‌چرخد و با حرکت دست بهت اشاره میزند: <em>«...مهمون من باش»</em>.<br><br>
+            کیف را به سمتش پرتاب می‌کنی. کیف به پشت سرش اصابت کرد. - هی!». برمیگردد و با نیشخند رضایت کیف را باز می‌کند. از داخلش یک بطری نوشیدنی بیرون میاورد و جرعه بزرگی می‌نوشد. با طعنه می‌گویی: <em>«البته! تنها چیزی که ما برای خروج از این جزیره نیاز داریم، مست کردنه، پیش خودم چی فکر می‌کردم؟»</em>.<br><br>
+            جک پاسخ می‌دهد: <em>« تو، دوست من، باید یه کم شل کنی»</em>. ابتدا از داخل کیف طناب بلندی را بیرون میاورد و بعد مانند اینکه دنبال چیزی است، آن را جست جو می‌کند. - فکر میکنم دنبال این می‌گردی». سکه با نشان اختاپوس سه چشم در دستانت می‌درخشد.<br><br>
+            جک مکث می‌کند و بعد بی‌تفاوت شانه بالا می‌اندازد. - من فقط می‌خواستم مطمئن بشم که گم نشده».<br><br>
+            قایق را دور یکی از صخره‌های کوچک‌تر محکم می‌کنید. جک نقشه دیگری را از جیبش در می‌آورد و وقتی متوجه نگاهت می‌شود، توضیح می‌دهم: <em>« بهت گفتم که من قبلا اینجا بودم، درسته که نقشه اومدن به اینجا رو از دست داده بودم ولی اینو خودم کشیدم...»</em>. با حالتی از خود راضی نقشه را بالا میاورد: <em>« این خیلی دقیقه»</em>.`,
+            options: [
+                { text: "میگم که به نقشه‌ای که جک توی عالم مستی کشیده اعتماد ندارم و راه خودم رو میرم.", correct: false, failReason: "تبریک میگم، تو نه تنها گم شدی بلکه ارواح جزیره گیرت اندatkan.<br><br> 💀RIP💀" },
+                { text: "میدونم که در این مرحله چاره‌ای به جز اعتماد کردن بهش برام باقی نمانده.", correct: true },
+                { text: "نقشه رو پاره می‌کنم.", correct: false, failReason: "جک از اینکارت عصبانی میشه و شما با هم درگیر میشین، طی این درگیری سکه گم میشه.<br><br> دوباره امتحان کن!" }
+            ]
+        },
+        {
+            step: 12,
+            title: "مرحله ۱۳: انگیزه‌",
+            story: `طبق مسیری که جک ادعا میکنه، از بین جنگل عبور می‌کنین. تو راه به این فکر می‌کنی که چه داستان‌هایی درباره جزیره مردگان شنیدی. جزیره‌ای که از ارواح دزدان دریایی‌ای پرشده که خودشون انتخاب کردند آنجا گیر بیفتند. آدم‌هایی که برای هرچه در طول زندگی‌شان می‌خواستند، با جزیره معامله کردند. پول... شهرت... عشق... و یا حتی انتقام!<br><br>
+            به دلیل آنجا بودنت فکر می‌کنی.. همان‌ چیزی که حتی قبل از آنکه جک اسپارو بهش اشاره کند، دلیل درگیر شدنت در این جریانات بود. فکر و ایده‌ای که نگذاشت همان ابتدا در میخانه تورتوگا به راه خودت بروی.<br><br>
+            چه چیزی تو رو به این جزیره کشونده؟`,
+            options: [
+                { text: "نجات یک عشق قدیمی که تو جزیره گیر افتاده.", correct: false, failReason: "خاک تو سرت، سیمپ بدبخت🫤" },
+                { text: "تا چیزی که ازم دزدیده شده بود رو پس بگیرم.", correct: true },
+                { text: "هرچقدر هم که به دلایل شخصی پافشاری کنم، در آخر من به خاطر جک اینجام.", correct: false, failReason: "Why Are You Gay🏳️‍🌈" }
+            ]
+        },
+        {
+            step: 13,
+            title: "مرحله ۱۴: ماموران جزیره ",
+            story: `تو و دردسر همیشه یه رابطه ناسالم داشتین. یه وقتایی تو دنبالش میدویدی و گاهی هم اون تو را دنبال می‌کرد.<br><br>
+            چند سال پیش، تو جوان‌تر و کله‌خر تر بودی، به روایتی کله‌ات بوی قرمه‌سبزی می‌داد. عاشق دریا، با کمترین همسفرانی که برای زنده ماندن در کشتی نیاز داشتی، به سفرهای دریایی خطرناک می‌رفتی و نور ماه را به جز انعکاسش در دریا نمی‌پذیرفتی. اما یک بار این برایت گران تمام شد.<br><br>
+            تو در معرض رویارویی با یکی از تهدید‌های دریای کارائیب، همراه خدمه‌ات به اسارت گرفته شدین. هرچند فرار کردی اما چیزی غیرقابل بازیابی ازت دزدیده شد و تو میدانی آن دزد، در این جزیره گیر افتاده‌است.<br><br>
+            - هی اسپارو! جریان تو چیه؟». جک با یک دست نقشه را نگه داشته است و در حین راه رفتن، مدام نگاهش از روی نقشه به اطراف تغییر می‌کند. - مثل هر کسی که پاشو به این جزیره میزاره، من اومدم که یه معامله نیمه تموم رو تموم کنم». با دست بهت اشاره می‌کنه: <em>«مثل تو»</em>.<br><br>
+            ناگهان سر جای خودت میخکوب می‌شوی. بالای سراشیبی درست جلوی راهتان، چند مرد با لباس‌های پوسیده ایستاده‌اند که با چشم‌های گشاد و لبخند ترسناکی بهتان زل زده‌اند.. جک نقشه را پایین میاورد. - احتمالا باید راجب این بهت هشدار می‌دادم». با تندی میگویی: <em>«منظورت چیه؟»</em>.<br><br>
+            <em>«-اینا یه جورایی مثل مامور امنیتین...»</em>. آب دهانش را قورت می‌دهد. <em>«...یه جورایی نقششون اینه که با مزاحم‌ها سر و کله میزنن»</em>.<br><br>
+            <em>«-و تازه الان به فکرت رسید که این موضوعو با من درمیون بذاری؟»</em>. صدای خش خشی از سمت راستت میاید و میبینی که افراد دیگری درست با چهره و حالت مشابه از بین درختان نمایان می‌شوند. لباس‌های ژولیده و لبخند چندش آور. هنوز کامل از شک بیرون نیامدی که سرت را برمیگردانی و میبینی بله! هیچ نشانی از جک اسپارو دیده نمی‌شود.`,
+            options: [
+                { text: "تسلیم میشم.", correct: true },
+                { text: "خنجرم را بیرون می‌آورم و می‌جنگم.", correct: false, failReason: "حرکت احمقانه‌ای بود. ماموران مردگان به تنهایی سلاحی نداشتن اما با استفاده از خنجر خودت، به دیار باقی شتابانت می‌کنن." }
+            ]
+        },
+        {
+            step: 14,
+            title: "مرحله ۱۵: دستگیری",
+            story: `فرار کردن دیگر فایده‌ای ندارد. تسلیم میشوی و وقتی تو را می‌گیرند و از تونل‌های تاریک عبور می‌دهند، کاری جز فحش دادن و دست و پا زدن انجام نمی‌دهی. وقتی تو را به مرکزِ سرداب پرتاب می‌کنند، زانوهایت با صدایِ خشکی به سنگ‌های تیزِ کفِ غار می‌خورد. چراغ‌های پی‌سوزِ روی دیوار، با شعله‌هایی که به رنگِ آبیِ کبود و سرد می‌سوزند، جان می‌گیرند. در گوشه‌ای، کاپیتان جک اسپارو را می‌بینی که وضعیتی مشابه تو دارد. با دیدنِ تو، آن لبخندِ کج و نیشخندِ همیشگی‌اش روی صورتش نقش می‌بندد، انگار که در میخانه‌ نشسته و منتظرِ یک نوشیدنیِ رایگان است.<br><br>
+            <em>-«اوه، سلام رفیق! می‌بینم که بالاخره به جمعِ خصوصیِ ما دعوت شدی. صندلی‌ها یکم سفتن، پیشنهاد می‌کنم شکایتت رو به مدیریت برسونی..»</em><br><br>
+            ناگهان، هوا سنگین می‌شود. دودی غلیظ از دلِ زمین می‌جوشد، سیاه و بی‌شکل. موجودی که نه چشمی دارد و نه دهان، اما حضورش تمامِ فضا را پر می‌کند. صدایی که می‌شنوی، نه از بیرون، بلکه از پشتِ پرده‌ی گوش‌هایت و هم‌زمان از اعماقِ جمجمه‌ات طنین‌انداز می‌شود: <em>-«زودتر از زمان موعود برگشتی، کاپیتان جک اسپارو»</em>.<br><br>
+            جک خودش را صاف می‌کند، لحنِ مسخره‌اش برای لحظه‌ای رنگ می‌بازد و سایه‌ای از اضطراب در چشمانش می‌دود. <em>«اون معامله رو فراموش کن دودی، من یه معامله بهتر برات اوردم... از اونجایی که کلید اصلی کنترلت ازت دزدیده شده بود من فکر کردم با یه معامله کوچیک، هم تو به سکه ات میرسی و هم من به زندگیم»</em>.<br><br>
+            جک نگاهی بهت می‌اندازد و بعد از جیبش کیسه سکه را بیرون میاورد: <em>«شرمنده رفیق ولی باید بیشتر حواست به دور و برت باشه»</em>.<br><br>
+            کیسه را باز می‌کند اما وقتی چشمانش به درونِ کیسه می‌افتد، آن لبخندِ کج برای لحظه‌ای خشک می‌شود. تکه‌ی فلزِ زردِ رنگ‌پریده‌ای که در دستانش می‌درخشد، اما یک سکه معمولی با نشان اختاپوس سه چشم تعویض شده.<br><br>
+            جک بهت‌زده به تو نگاه می‌کند. تو آرام زمزمه می‌کنی: <em>«واقعاً فکر کردی سکه‌ی اصلی رو انقدر راحت دم دستت میزارم؟ تو یه دزدِ ماهری جک، اما یادت رفت که کی رو داری می‌پیچونی.»</em>`,
+            options: [
+                { text: "با موجود دودآلود وارد صحبت می‌شوم تا از گذشته‌ام بپرسم.", correct: true },
+                { text: "به جک می‌خندم و می‌گویم حقش است.", correct: false, failReason: "موجود سیاه از سر و صدای بیجا عصبی می‌شود و قبل از اینکه جک را تنبیه کند، تو را به جرم پررویی خاکستر می‌کند! 💀" }
+            ]
+        },
+        {
+            step: 15,
+            title: "مرحله ۱۶: مواجهه",
+            story: `موجودِ سیاه میلرزد و سایه‌ها با سرعتی باورنکردنی به سمت جک می‌خزند. صدای آرام پیشین موجود حالا تبدیل به غرش شده: <em>-«اون کجاست؟»</em>. جک عقب می‌کشد و فریاد می‌زند: <em>«هی! هی! این کار من نبود، سکه دست اونه»</em>.<br><br>
+            تو صاف می‌ایستی، خیره به خلأ سیاه: <em>«سکه اصلی رو می‌خوای؟ پس اون چیزی رو که سال‌ها پیش ازم دزدیده شد پس بده. من تا اون رو پس نگیرم، جای سکه رو هیچ‌وقت پیدا نمی‌کنی.»</em><br><br>
+            صدایِ موجود، مثلِ خرد شدنِ استخوان در گوشت می‌پیچد: <em>-«اون شخصی که به دنبالشی، دیگر معامله ناتمومی با این دنیا ندارد. روحش نه اینجا و نه در هیچ جای دیگری نخواهد بود»</em>. تو با لح تلخی میگویی: <em>«پس یعنی به همین راحتی به درک واصل شد؟»</em>.<br><br>
+            تو به خلأ سیاه نگاه می‌کنی. بخشی از تو دزدیده شده بود؛ در آن درگیریِ خونینِ سال‌های دور، بخشی از ذهن و خاطراتت را مثلِ یک کالایِ باارزش از قلبت بیرون کشیده و با خود برده بود. و حالا، اینجا، در مرکزِ جهنم، به تو می‌گویند آن دزد دیگر وجود ندارد. او نه در اینجا است، نه در دنیای زندگان.<br><br>
+            توده‌ی سیاه تغییر شکل می‌دهد، گویی به تو نزدیک‌تر می‌شود؛ سرمایِ کشنده‌ای از آن ساطع می‌شود که باعث می‌شود دندان‌هایت به هم بخورند. <em>«خاکستر، شکلِ دیگری از وجود است. من می‌توانم خاطراتت را از میانِ خلأ بیرون بکشم، اما در ازایِ چیزی که تو داری. آن کلید، آن سکه منبعِ قدرتِ من است. اگر آن را به من بدهی هرچیزی که میخواهی را بهت میدهم.»</em>`,
+            options: [
+                { text: "پیشنهاد معامله را بر اساس پس دادن سکه در ازای آزادی و کشتی قبول می‌کنم.", correct: true },
+                { text: "می‌گویم خاطراتم را به زور از حلقومش بیرون می‌کشم.", correct: false, failReason: "موجود سیاه با یک اشاره تو را به تکه‌ای زغال تبدیل می‌کند. با هیولاها نباید گنده‌گویی کنی! 💀" }
+            ]
+        },
+        {
+            step: 16,
+            title: "مرحله ۱۷: معامله‌ی جدید",
+            story: `تصمیمت را می‌گیری. در درونت چیزی تغییر می‌کند؛ یک نوع آرامشِ سرد و کشنده. تو نه به دنبالِ گذشته می‌روی و نه به دنبالِ معامله‌یِ کثیفِ این هیولا.<br><br>
+            <em>«من بهت سکه رو می‌دم. اما نه برایِ حافظه‌ای که دیگه وجود نداره. من سکه رو می‌دم تا از این جزیره برم. همین. بدونِ هیچ معامله‌یِ دیگه‌ای. بدونِ هیچ قید و بندی برایِ روحم، سکه همین‌الان تویِ قایقِ یدک در ساحلِ شمالی منتظرته. نگهبان‌هات رو بفرست تا اون رو بیارن. من هم یک کشتی می‌خوام که باهاش از اینجا برم. همین الان، قبل از اینکه از تصمیمم پشیمون بشم.»</em><br><br>
+            نگاهی به جک می‌اندازی: <em>«برامم مهم نیست سر اون چی میاد»</em> (جک را با خودت نمی‌بری!). موجودِ سیاه، که انگار از شدتِ تعجب داشت دودش می‌رفت هوا، چند لحظه‌ای دور خودش پیچ‌وتاب خورد. جک اسپارو داد زد: <em>«هی! هی! جنابِ دودِ عزیز! ایشون یه شوخیِ کوچیک کرد، بهش گوش نکن! این رفیقِ ما یکم زیاد خورشید به سرش خورده. اگه بخوای هنوز معامله کنی...!»</em><br><br>
+            تو با بی‌حوصلگی نگاهی به جک می اندازی که سعی دارد خودش را از مخمصه بیرون بکشد. به هیولایِ دودآلود میگویی: <em>«ببین، سکه اونجاست، تویِ قایق. آزادم کن، کشتی رو بده، بقیه هم برایِ *خودت*. می‌خوای جک رو نگه داری؟ اصلاً نوشِ جونت!»</em><br><br>
+            موجودِ سیاه که دیگر از سر و کله زدن با شما خسته شده، با پیشنهادت موافقت میکند. تو صدای داد و فریادهای جک را میشنیدی در حالی که نگهبان ها او را به درون تاریکی می‌کشاندند.<br><br>
+            <em>«کشتیِ تو در بندرِ ساحلی‌ست. سکه را برایم بیاورید.»</em> موجود سیاه این را گفت و مثلِ یک کوهِ دودیِ بزرگ ناپدید شد.`,
+            options: [
+                { text: "راهی ساحل می‌شوم تا سکه را تحویل دهم و سوار کشتی شوم.", correct: true }
+            ]
+        },
+        {
+            step: 17,
+            title: "مرحله ۱۸: فرار نهایی ",
+            story: `چند نفر از ماموران سرگردان، با همان صورت‌های چندش آور و خندانشان تو را تا ساحلی که قایقتان را درش بسته بودید، همراهی کردند. تو سکه را از زیر سنگی که آن را مخفی کرده بودی، بیرون آوردی. <em>-خب حالا کشتی من کجاست؟</em><br><br>
+            یکی از ماموران، بدون اینکه میمیک صورتش ذره‌ای عوض شود، با دست به پشت سرت اشاره کرد. جایی که یک کشتی نه چندان زهوار در رفته انتظارت را می‌کشد. <em>-خب همین هم کارمون رو راه میندازه</em>.<br><br>
+            سکه را به ماموران تحویل می‌دهی و بدون حرف اضافه ای به سمتِ سکانِ کشتی میروی. بادبان‌ها را باز میکنی تا کشتی در مسیرِ جریانِ آب قرار بگیرد.<br><br>
+            کشتی در تاریکیِ شب، رویِ آب‌هایِ آرامِ کارائیب می‌لغزد. همه چیز تمام شده؛ نه حافظه‌ای پس گرفته ای و نه گنجی نصیبت شده اما حداقل از شر جک اسپارو راحت شده‌ای. قرار نیست دلت برایش تنگ بشود. البته که نه.<br><br>
+            نیمه‌هایِ شب، وقتی کشتی کمی از صخره‌ها فاصله گرفته، تو به سمتِ کابینِ پایین رفته‌ای تا کمی استراحت کنی. اما همین که واردِ بخشِ میانی میشوی، صدایِ بهم خوردنِ بطری‌هایِ شیشه‌ای فضا را پر می‌کند. نورِ ماه که از دریچه‌یِ کوچکِ سقف می‌تابد، سایه‌ای را نشان میدهد که با آرامشِ تمام، لم داده‌است.<br><br>
+            کاپیتان جک اسپارو، بطریِ رم را بالا گرفت و نیشخندِ کجی زد!`,
+            options: [
+                { text: "پایان ماجراجویی (اتمام مراحل با سورپرایز جک)", correct: true }
+            ]
+        }
+    ];
+
+    function openJackGame() {
+        dashboardMain.style.display = 'none';
+        minigameView.style.display = 'flex';
+        renderJackStep(0);
+    }
+
+    function renderJackStep(stepIdx) {
+        const data = jackSparrowSteps[stepIdx];
+        let html = `<h3 class="text-red" style="margin-bottom: 15px;">${data.title}</h3>`;
+        
+        html += `<div class="story-text" style="max-height: 45vh; overflow-y: auto; line-height: 1.8; padding: 10px 15px; word-wrap: break-word; overflow-wrap: break-word; text-align: right; direction: rtl;">${data.story}</div>`;
+        
+        let shuffledOptions = [...data.options];
+        if (shuffledOptions.length > 1 && stepIdx < jackSparrowSteps.length - 1) {
+            for (let i = shuffledOptions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffledOptions[i], shuffledOptions[j]] = [shuffledOptions[j], shuffledOptions[i]];
+            }
+        }
+
+        html += `<div style="display: flex; flex-direction: column; gap: 10px; margin-top: 15px;">`;
+        shuffledOptions.forEach(opt => {
+            if (opt.correct) {
+                const nextStep = stepIdx + 1;
+                if (nextStep < jackSparrowSteps.length) {
+                    html += `<button class="option-btn" onclick="renderJackStep(${nextStep})">${opt.text}</button>`;
+                } else {
+                    html += `<button class="option-btn" onclick="jackWin()">پایان داستان و بازگشت به منو 🏴‍☠️</button>`;
+                }
+            } else {
+                const escapedReason = opt.failReason.replace(/'/g, "\\'").replace(/\n/g, "<br>");
+                html += `<button class="option-btn" onclick="jackFail('${escapedReason}')">${opt.text}</button>`;
+            }
+        });
+        html += `</div>`;
+        minigameContent.innerHTML = html;
+    }
+
+    function jackFail(reason) {
+        minigameContent.innerHTML = `
+            <h3 class="text-red" style="margin-bottom: 15px;">شکست و تله!</h3>
+            <div class="story-text" style="max-height: 45vh; overflow-y: auto; line-height: 1.8; padding: 10px 15px; word-wrap: break-word; overflow-wrap: break-word; border-right-color: #ff0000; color: #ff9999; text-align: right; direction: rtl;">
+                ${reason}
+            </div>
+            <button class="dark-btn" onclick="openJackGame()" style="margin-top: 15px;">تلاش مجدد</button>
+        `;
+    }
+
+    function jackWin() {
+        minigameContent.innerHTML = `
+            <h3 class="text-green" style="margin-bottom: 15px;">پایان! 🏴‍☠️</h3>
+            <div class="story-text" style="max-height: 45vh; overflow-y: auto; line-height: 1.8; padding: 10px 15px; border-right-color: #33ff33; text-align: right; direction: rtl;">
+                آفرین بر شما، ماموریت موفقیت آمیز بود.
+            </div>
+            <button class="dark-btn" onclick="closeMiniGame()" style="margin-top: 15px;">بازگشت به منو</button>
+        `;
+    }
+</script>
+
+
+</body>
+</html>
